@@ -6,6 +6,16 @@ import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+function expandFormatString(rawFormat) {
+    if (!rawFormat)
+        return '';
+
+    if (rawFormat.includes('\n'))
+        return rawFormat;
+
+    return rawFormat.replace(/%n/g, '\n');
+}
+
 export default class DateAndTimeFormatExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
@@ -75,9 +85,7 @@ export default class DateAndTimeFormatExtension extends Extension {
 
     _update() {
         const rawFormat = this._settings?.get_string('format') ?? '';
-        const format = rawFormat.includes('\\n') && !rawFormat.includes('\n')
-            ? rawFormat.replace(/\\n/g, '\n')
-            : rawFormat;
+        const format = expandFormatString(rawFormat);
 
         const now = GLib.DateTime.new_now_local();
         let text = '';
