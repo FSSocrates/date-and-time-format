@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.date-time-format" path="/org/gnome/shell/extensions/date-time-format/">
+    <key name="format" type="s">
+      <default>"%H:%M\n%b %-e"</default>
+      <summary>Format</summary>
+      <description>GLib.DateTime format string. Supports literal newlines for stacked display.</description>
+    </key>
+  </schema>
+</schemalist>
