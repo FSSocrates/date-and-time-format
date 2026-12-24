@@ -4,33 +4,24 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-const FORMAT_GROUPS = [
-    {
-        title: 'Time',
-        items: [
-            ['%H:%M', '24-hour clock (00-23:00-59)'],
-            ['%I:%M %p', '12-hour clock with AM/PM'],
-            ['%l:%M %p', '12-hour clock, unpadded hour'],
-            ['%S', 'Seconds (requires GNOME clock seconds enabled)'],
-        ],
-    },
-    {
-        title: 'Date & Layout',
-        items: [
-            ['%a', 'Abbreviated weekday'],
-            ['%b %-e', 'Abbreviated month + day'],
-            ['%F', 'ISO date (YYYY-MM-DD)'],
-            ['\n', 'Newline (stacks lines)'],
-        ],
-    },
-];
+const DOCS_URI = 'https://docs.gtk.org/glib/method.DateTime.format.html';
+
+function expandFormatString(rawFormat) {
+    if (!rawFormat)
+        return '';
+
+    if (rawFormat.includes('\n'))
+        return rawFormat;
+
+    return rawFormat.replace(/%n/g, '\n');
+}
 
 export default class DateAndTimeFormatPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
 
-        const configPage = new Adw.PreferencesPage({
-            title: 'Configuration',
+        const page = new Adw.PreferencesPage({
+            title: 'Date & Time Format',
             icon_name: 'preferences-system-symbolic',
         });
 
@@ -46,55 +37,43 @@ export default class DateAndTimeFormatPreferences extends ExtensionPreferences {
             margin_end: 14,
         });
         previewGroup.add(new Gtk.Frame({child: previewLabel}));
-        configPage.add(previewGroup);
+        page.add(previewGroup);
 
-        const formatGroup = new Adw.PreferencesGroup({title: 'Format String'});
-        const entryRow = new Adw.EntryRow({title: 'Format'});
+        const formatGroup = new Adw.PreferencesGroup({title: 'Format'});
+        const entryRow = new Adw.EntryRow({title: 'Format String'});
         settings.bind('format', entryRow, 'text', Gio.SettingsBindFlags.DEFAULT);
 
         const stackBtn = new Gtk.Button({
-            label: 'Stack (\\n)',
+            label: 'Stack (%n)',
             valign: Gtk.Align.CENTER,
-            tooltip_text: 'Append a newline to stack date and time',
+            tooltip_text: 'Append %n to stack lines',
         });
         stackBtn.connect('clicked', () => {
-            settings.set_string('format', `${settings.get_string('format')}\n`);
+            settings.set_string('format', `${settings.get_string('format')}%n`);
         });
         entryRow.add_suffix(stackBtn);
         formatGroup.add(entryRow);
-        configPage.add(formatGroup);
 
-        const helpPage = new Adw.PreferencesPage({
-            title: 'Formats',
-            icon_name: 'help-about-symbolic',
+        const docsRow = new Adw.ActionRow({
+            title: 'Format Reference',
+            subtitle: 'GLib.DateTime.format() docs — %n is expanded to a newline.',
+            activatable: true,
         });
-
-        for (const groupSpec of FORMAT_GROUPS) {
-            const group = new Adw.PreferencesGroup({title: groupSpec.title});
-            for (const [token, desc] of groupSpec.items) {
-                const row = new Adw.ActionRow({
-                    title: token === '\n' ? 'Newline (\\n)' : token,
-                    subtitle: desc,
-                });
-                const insertBtn = new Gtk.Button({
-                    label: 'Insert',
-                    valign: Gtk.Align.CENTER,
-                });
-                insertBtn.connect('clicked', () => {
-                    const current = settings.get_string('format');
-                    settings.set_string('format', current ? `${current} ${token}` : token);
-                });
-                row.add_suffix(insertBtn);
-                group.add(row);
+        docsRow.add_suffix(new Gtk.Image({icon_name: 'adw-external-link-symbolic'}));
+        docsRow.connect('activated', () => {
+            if (typeof Gtk.UriLauncher === 'function') {
+                new Gtk.UriLauncher({uri: DOCS_URI}).launch(window, null, null);
+            } else {
+                Gio.AppInfo.launch_default_for_uri(DOCS_URI, null);
             }
-            helpPage.add(group);
-        }
+        });
+        formatGroup.add(docsRow);
+
+        page.add(formatGroup);
 
         const refreshPreview = () => {
             const rawFormat = settings.get_string('format');
-            const format = rawFormat.includes('\\n') && !rawFormat.includes('\n')
-                ? rawFormat.replace(/\\n/g, '\n')
-                : rawFormat;
+            const format = expandFormatString(rawFormat);
 
             if (!format) {
                 previewLabel.set_text('(empty — falls back to default clock)');
@@ -120,7 +99,6 @@ export default class DateAndTimeFormatPreferences extends ExtensionPreferences {
         });
 
         refreshPreview();
-        window.add(configPage);
-        window.add(helpPage);
+        window.add(page);
     }
 }
