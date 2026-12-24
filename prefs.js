@@ -10,9 +10,6 @@ function expandFormatString(rawFormat) {
     if (!rawFormat)
         return '';
 
-    if (rawFormat.includes('\n'))
-        return rawFormat;
-
     return rawFormat.replace(/%n/g, '\n');
 }
 
@@ -49,7 +46,11 @@ export default class DateAndTimeFormatPreferences extends ExtensionPreferences {
             tooltip_text: 'Append %n to stack lines',
         });
         stackBtn.connect('clicked', () => {
-            settings.set_string('format', `${settings.get_string('format')}%n`);
+            const current = settings.get_string('format');
+            if (current.endsWith('%n'))
+                return;
+
+            settings.set_string('format', `${current}%n`);
         });
         entryRow.add_suffix(stackBtn);
         formatGroup.add(entryRow);
