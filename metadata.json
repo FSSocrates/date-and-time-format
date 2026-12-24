@@ -2,7 +2,7 @@
   "uuid": "date-and-time-format@fssocrates.github.io",
   "name": "Date & Time Format",
   "description": "Custom date and time formatting for the GNOME Shell panel.",
-  "url": "https://github.com/FSSocrates/Date-Time-Format",
+  "url": "https://github.com/FSSocrates/date-and-time-format",
   "shell-version": [
     "45",
     "46",
