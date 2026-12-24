@@ -1,0 +1,16 @@
+{
+  "uuid": "date-time-format@fssocrates.github.io",
+  "name": "Date Time Format",
+  "description": "Custom date and time formatting for the GNOME Shell panel.",
+  "url": "https://github.com/FSSocrates/Date-Time-Format",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.date-time-format"
+}
