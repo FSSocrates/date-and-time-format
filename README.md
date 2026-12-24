@@ -1,11 +1,11 @@
 # Date & Time Format
 
-A GNOME Shell extension for customizing the panel clock using `GLib.DateTime` format strings, with multi-line stacking support, Dash to Panel awareness, and an Adwaita preferences window with a live preview.
+A GNOME Shell extension for customizing the panel clock using `GLib.DateTime` format strings, with `strftime`-style `%n` line breaks, Dash to Panel awareness, and an Adwaita preferences window with a live preview.
 
 ## Features
 
 - Custom `GLib.DateTime` formatting via GSettings (`org.gnome.shell.extensions.date-and-time-format`).
-- Stacked multi-line clock display using literal newlines (or `\n` fallback handling in the extension).
+- Stacked multi-line clock display using `%n` (expanded to a newline before formatting; literal newlines also work).
 - Dash to Panel multi-monitor support and panel-rebuild re-syncing.
 - Tabbed `prefs.js` interface (`Configuration` with live preview and `Formats` quick-insert reference).
 - Clean teardown on lock, disable, and session changes without mutating schema defaults in `enable()`.
@@ -32,10 +32,10 @@ Open the preferences window:
 gnome-extensions prefs date-and-time-format@fssocrates.github.io
 ```
 
-Or set the format directly via `dconf` / `gsettings`:
+Or set the format directly via `gsettings`:
 
 ```bash
-gsettings --schemadir schemas set org.gnome.shell.extensions.date-and-time-format format $'%H:%M\n%b %-e'
+gsettings --schemadir schemas set org.gnome.shell.extensions.date-and-time-format format '%H:%M%n%b %-e'
 ```
 
 ### Common Format Tokens
@@ -49,7 +49,7 @@ gsettings --schemadir schemas set org.gnome.shell.extensions.date-and-time-forma
 | `%a` | Abbreviated weekday name |
 | `%b %-e` | Abbreviated month name and unpadded day |
 | `%F` | ISO date (`YYYY-MM-DD`) |
-| `\n` | Line break for stacked display |
+| `%n` | Line break for stacked display (`GLib.DateTime.format()` does not support `%n` natively, so the extension expands it) |
 
 ## Project Structure
 
