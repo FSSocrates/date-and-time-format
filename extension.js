@@ -10,9 +10,6 @@ function expandFormatString(rawFormat) {
     if (!rawFormat)
         return '';
 
-    if (rawFormat.includes('\n'))
-        return rawFormat;
-
     return rawFormat.replace(/%n/g, '\n');
 }
 
@@ -65,6 +62,10 @@ export default class DateAndTimeFormatExtension extends Extension {
                 continue;
             seen.add(clockDisplay);
 
+            const parent = clockDisplay.get_parent();
+            if (!parent)
+                continue;
+
             const label = new St.Label({
                 style_class: 'clock dtf-clock-label',
                 x_expand: true,
@@ -75,9 +76,8 @@ export default class DateAndTimeFormatExtension extends Extension {
             label.clutter_text.set_line_alignment(Pango.Alignment.CENTER);
             label.clutter_text.set_ellipsize(Pango.EllipsizeMode.NONE);
 
-            const parent = clockDisplay.get_parent();
+            parent.insert_child_below(label, clockDisplay);
             clockDisplay.hide();
-            parent?.insert_child_below(label, clockDisplay);
 
             this._entries.set(clockDisplay, label);
         }
